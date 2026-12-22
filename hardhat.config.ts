@@ -8,6 +8,12 @@ export default defineConfig({
     version: "0.8.39",
   },
 
+  paths: {
+    sources: "./code/contracts",
+    tests: "./code/test",
+    ignition: "./deployment",
+  },
+
   networks: {
     sepolia: {
       type: "http",
