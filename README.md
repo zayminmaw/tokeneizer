@@ -40,5 +40,26 @@ Forteetwo42 is an ERC-20 token deployed on the Ethereum Sepolia test network. It
 │   ├── contracts/       Token smart contract
 │   └── test/            Automated tests
 ├── deployment/
-│   ├── modules/
+│   ├── modules/         Deployment script
+│   └── deployments/     Record of the Sepolia deployment
+├── documentation/       How the token works and how to use it
+├── hardhat.config.ts    Hardhat configuration
+└── package.json         Dependencies
 ```
+
+## Quick start
+
+Requires Node.js 24.
+
+```bash
+npm install
+npx hardhat test
+```
+
+Practice deployment on a temporary local blockchain:
+
+```bash
+npx hardhat ignition deploy deployment/modules/Forteetwo42.ts
+```
+
+See the [documentation](documentation/DOCUMENTATION.md) to use the token or deploy your own copy.
