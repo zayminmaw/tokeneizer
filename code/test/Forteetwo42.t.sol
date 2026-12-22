@@ -4,6 +4,18 @@ pragma solidity ^0.8.39;
 
 import {Forteetwo42} from "../contracts/Forteetwo42.sol";
 
+/// @dev Separate account that spends tokens using an allowance
+contract TokenSpender {
+    function spend(
+        Forteetwo42 token,
+        address from,
+        address to,
+        uint256 amount
+    ) external {
+        token.transferFrom(from, to, amount);
+    }
+}
+
 contract Forteetwo42Test {
     function testTokenName() public {
         Forteetwo42 token = new Forteetwo42();
@@ -82,29 +94,47 @@ contract Forteetwo42Test {
 
     function testApproveAndTransferFrom() public {
         Forteetwo42 token = new Forteetwo42();
+        TokenSpender spender = new TokenSpender();
 
-        address spender = address(0xBEEF);
         address recipient = address(0xCAFE);
+        uint256 allowanceAmount = 100 * 10 ** 18;
+        uint256 spentAmount = 40 * 10 ** 18;
 
-        uint256 amount = 100 * 10 ** 18;
-
-        token.approve(spender, amount);
+        token.approve(address(spender), allowanceAmount);
 
         require(
-            token.allowance(address(this), spender) == amount,
+            token.allowance(address(this), address(spender)) == allowanceAmount,
             "Incorrect allowance"
         );
 
-        (bool success, ) = address(token).call(
-            abi.encodeWithSignature(
-                "transferFrom(address,address,uint256)",
-                address(this),
-                recipient,
-                amount
+        spender.spend(token, address(this), recipient, spentAmount);
+
+        require(
+            token.balanceOf(recipient) == spentAmount,
+            "Incorrect recipient balance"
+        );
+        require(
+            token.balanceOf(address(this)) == token.totalSupply() - spentAmount,
+            "Incorrect owner balance"
+        );
+        require(
+            token.allowance(address(this), address(spender)) ==
+            allowanceAmount - spentAmount,
+            "Allowance was not reduced"
+        );
+    }
+
+    function testTransferFromWithoutApproval() public {
+        Forteetwo42 token = new Forteetwo42();
+        TokenSpender spender = new TokenSpender();
+
+        (bool success, ) = address(spender).call(
+            abi.encodeCall(
+                TokenSpender.spend,
+                (token, address(this), address(0xCAFE), 100 * 10 ** 18)
             )
         );
 
         require(!success, "Unauthorized spender transferred tokens");
-
     }
 }
