@@ -69,6 +69,7 @@ You need Node.js 24, a Sepolia RPC URL, and a test wallet with Sepolia ETH.
 npm install
 npx hardhat keystore set SEPOLIA_RPC_URL
 npx hardhat keystore set SEPOLIA_PRIVATE_KEY
+npx hardhat keystore set ETHERSCAN_API_KEY
 ```
 
 The keystore encrypts these values and stores them outside the repository. Use a wallet that holds no real funds.
